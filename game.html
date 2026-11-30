@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>Moss · 马库斯档案</title>
+<style>
+:root{
+  --p:#6D0DE8;--p-l:#8F3BFF;--p-d:#4B049B;--p-x:#34006F;
+  --paper:#F2EEE6;--card:#FCFAF4;--ink:#150D24;--ink2:#54456B;--line:rgba(109,13,232,.22);
+  --serif:"Songti SC","STSong","SimSun",Georgia,serif;
+  --mono:ui-monospace,"SF Mono","Menlo","Consolas",monospace;
+  --sans:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--paper);font-family:var(--sans);color:var(--ink)}
+#phone{max-width:460px;margin:0 auto;width:100%;min-height:100vh;background:var(--paper);position:relative;overflow:hidden;
+  box-shadow:0 0 60px rgba(0,0,0,.5)}
+header{display:none}
+.view{display:none;padding:14px 14px 26px;min-height:100vh}
+.view.active{display:block}
+h2{font-family:var(--serif);color:var(--p-x);font-size:23px;margin:6px 0 4px}
+.sub{font-size:11px;color:#7B6C90;margin:0 0 16px;line-height:1.6}
+.btn{border:none;border-radius:12px;padding:12px 16px;background:var(--p);color:#fff;font-weight:700;
+  cursor:pointer;min-height:46px;font-size:14px;box-shadow:0 6px 16px -8px rgba(109,13,232,.8)}
+.btn.ghost{background:#fff;color:var(--p-d);border:1px solid var(--line);box-shadow:none}
+.btn.warm{background:linear-gradient(135deg,var(--p),var(--p-l))}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 8px 24px -18px rgba(52,0,111,.6)}
+
+/* 起始页：视频全屏铺满，菜单悬浮在视频底部 */
+#viewHome{position:relative;height:100vh;min-height:100vh;padding:0;overflow:hidden;background:#0b0614}
+#viewHome .home-hero{position:absolute;inset:0;padding:0;z-index:0}
+#viewHome .home-hero video{display:block;width:100%;height:100%;max-width:none;aspect-ratio:auto;
+  margin:0;border-radius:0;box-shadow:none;background:#0b0614;object-fit:cover}
+#viewHome:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(11,6,20,.12) 0%,rgba(11,6,20,.05) 35%,rgba(11,6,20,.55) 72%,rgba(11,6,20,.88) 100%)}
+.home-overlay{position:absolute;left:0;right:0;bottom:0;z-index:2;
+  padding:0 14px calc(18px + env(safe-area-inset-bottom))}
+.home-desc{text-align:center;font-size:12px;color:rgba(255,255,255,.9);line-height:1.8;
+  margin:0 0 16px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.home-menu{display:flex;flex-direction:column;gap:10px}
+.home-menu button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px;
+  border:1px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;min-height:66px;color:#fff;
+  box-shadow:0 8px 24px -14px rgba(0,0,0,.45)}
+.home-menu button:active{transform:scale(.985);background:rgba(255,255,255,.24)}
+.home-menu .ico{font-size:22px;width:36px;text-align:center;color:rgba(255,255,255,.92)}
+.home-menu b{display:block;font-size:15px;color:#fff}
+.home-menu small{display:block;font-size:10px;color:rgba(255,255,255,.72);margin-top:2px}
+.home-menu .ar{margin-left:auto;color:rgba(255,255,255,.6);font-size:18px}
+
+/* 姓名页 */
+.name-wrap{max-width:340px;margin:22px auto;text-align:center}
+.name-input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:16px;
+  background:#fff;outline:none;min-height:48px;text-align:center;color:var(--ink)}
+.name-input:focus{border-color:var(--p)}
+.name-hint{font-size:11px;color:#9A8AAF;margin:8px 0 18px}
+
+/* 剧情页：全屏沉浸 */
+#viewVN{padding:0}
+.vn-wrap{position:relative;width:100vw;max-width:460px;height:100vh;min-height:100vh;overflow:hidden;background:#ddd}
+.bg-layer{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .7s ease}
+.bg-layer.show{opacity:1}
+.vn-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,6,24,.05) 40%,rgba(14,6,24,.72))}
+.vn-top{position:absolute;top:12px;left:14px;right:14px;z-index:6;color:#fff;font:600 11px/1.4 var(--mono);
+  letter-spacing:.1em;text-shadow:0 1px 4px #000}
+.portrait{position:absolute;bottom:118px;width:75%;max-width:none;height:102%;object-fit:contain;
+  object-position:bottom center;opacity:0;transform:translateX(-50%) translateY(14px);
+  transition:opacity .35s,transform .35s;z-index:4;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.portrait.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.portrait.left,.portrait.right{left:50%;right:auto}
+.vn-box{position:absolute;left:12px;right:12px;bottom:12px;z-index:8;border-radius:14px;
+  padding:13px 15px 15px;min-height:104px;cursor:pointer;background:rgba(252,250,244,.62);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7);
+  border:1px solid rgba(255,255,255,.45)}
+.vn-box.thought{background:rgba(252,250,244,.46);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+.vn-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.vn-speaker{font-weight:800;color:var(--p-d);font-size:14px}
+.vn-text{font-size:14px;line-height:1.85;color:var(--ink);white-space:pre-line}
+.vn-next{text-align:right;font-size:10px;color:#9B8BAF;margin-top:8px}
+.vn-skip{flex:none;border:1px solid rgba(255,255,255,.55);border-radius:999px;
+  padding:5px 10px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:var(--p-d);font-size:10px;font-weight:700;line-height:1;cursor:pointer;min-height:0}
+.vn-skip:active{transform:scale(.96);background:rgba(255,255,255,.8)}
+.vn-choices{position:absolute;left:12px;right:12px;bottom:12px;z-index:9;display:flex;flex-direction:column;gap:8px}
+.vn-choice{padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
+  color:var(--p-x);font-size:13px;text-align:left;cursor:pointer;min-height:48px;line-height:1.5}
+.vn-choice:active{background:rgba(240,231,255,.85)}
+
+/* 档案页：全屏紫色沉浸 */
+#viewArchive{padding:10px 10px 12px;background:linear-gradient(155deg,#7E1CF5 0%,#6D0DE8 40%,#5607C2 78%,#470396 100%)}
+#viewArchive h2{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.3);font-size:20px;margin:4px 0 2px}
+#viewArchive .sub{color:rgba(255,255,255,.82)}
+.archive-wrap{position:relative;width:100%;height:calc(100vh - 150px);min-height:400px;border-radius:12px;overflow:hidden;background:transparent}
+.archive-wrap iframe{width:100%;height:100%;border:none;display:block}
+.actbar{display:flex;gap:8px;margin-top:10px}
+#viewArchive .btn{background:#fff;color:var(--p-d);box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
+
+/* 换装页 */
+.dress-frame{width:100%;min-height:720px;border:none;border-radius:14px;background:#fff}
+
+/* 结算页 */
+.tag-line{display:inline-block;margin:3px 5px 3px 0;padding:5px 9px;border-radius:10px;font-size:11px;
+  background:#F0E7FF;color:var(--p-d);border:1px solid var(--line)}
+.tag-line.done{opacity:.45;text-decoration:line-through;background:#EDE9E1;color:#8B7BA0}
+.score-big{font-family:var(--serif);font-size:44px;color:var(--p);text-align:center;line-height:1.1}
+.score-lbl{text-align:center;font:500 9px/1 var(--mono);letter-spacing:.2em;color:#9B88B5;margin-bottom:14px}
+
+/* ============================================================
+   MOSS 深色玻璃 UI（全局统一层）
+   ============================================================ */
+:root{
+  --p:#9B54FF;--p-l:#B980FF;--p-d:#D0B3FF;--p-x:#FFFFFF;
+  --paper:#17101F;--card:rgba(28,20,40,.62);--ink:#FFFFFF;
+  --ink2:rgba(255,255,255,.68);--line:rgba(255,255,255,.20);
+  --muted:rgba(255,255,255,.58);
+}
+html,body{background:#100A18!important;color:var(--ink)}
+#phone{
+  background:
+    linear-gradient(180deg,rgba(12,7,20,.28) 0%,rgba(12,7,20,.60) 55%,rgba(12,7,20,.84) 100%),
+    url('assets/bg_backstage.jpg') center/cover no-repeat!important;
+}
+main{position:relative;z-index:1}
+.view{background:transparent!important;color:var(--ink)}
+.view.active{background:transparent!important}
+h2{color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.sub{color:rgba(255,255,255,.66)!important}
+
+/* 首页 */
+.home-hero{padding:26px 0 12px!important}
+.home-hero h1{color:#fff!important;text-shadow:0 3px 20px rgba(0,0,0,.55)}
+.home-hero .en{color:rgba(255,255,255,.60)!important}
+.home-desc{color:rgba(255,255,255,.82)!important;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.home-menu button{
+  background:rgba(24,17,34,.55)!important;border:1px solid rgba(255,255,255,.22)!important;
+  color:#fff!important;border-radius:16px!important;
+  box-shadow:0 12px 32px -18px rgba(0,0,0,.85)!important;
+  backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%);
+}
+.home-menu button:active{background:rgba(48,30,68,.72)!important}
+.home-menu .ico{color:#fff!important}
+.home-menu b{color:#fff!important;font-size:16px!important}
+.home-menu small{color:rgba(255,255,255,.60)!important}
+.home-menu .ar{color:rgba(255,255,255,.55)!important}
+
+/* 按钮与输入 */
+.btn{background:rgba(155,84,255,.90)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;
+  box-shadow:0 8px 20px -10px rgba(155,84,255,.9)!important;backdrop-filter:blur(10px)}
+.btn.ghost{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.btn.warm{background:linear-gradient(135deg,var(--p),var(--p-l))!important}
+.name-input{background:rgba(24,17,34,.60)!important;border:1px solid var(--line)!important;color:#fff!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.name-input::placeholder{color:rgba(255,255,255,.45)}
+.name-input:focus{border-color:var(--p)!important}
+.name-hint{color:var(--muted)!important}
+
+/* 剧情页 */
+#viewVN{padding:0!important;background:transparent!important}
+.vn-wrap{background:rgba(12,7,20,.45)!important}
+.vn-shade{background:linear-gradient(180deg,rgba(8,4,14,.12) 28%,rgba(8,4,14,.86) 100%)!important}
+.vn-top{color:#fff!important;text-shadow:0 1px 6px #000!important}
+.vn-box{
+  background:rgba(24,17,34,.66)!important;border:1px solid rgba(255,255,255,.22)!important;
+  box-shadow:0 14px 36px -14px rgba(0,0,0,.85)!important;color:#fff!important;
+  backdrop-filter:blur(18px) saturate(120%)!important;-webkit-backdrop-filter:blur(18px) saturate(120%)!important;
+}
+.vn-box.thought{background:rgba(24,17,34,.52)!important}
+.vn-speaker{color:#D8BCFF!important}
+.vn-text{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.vn-next{color:rgba(255,255,255,.55)!important}
+.vn-skip{background:rgba(255,255,255,.10)!important;color:#fff!important;border:1px solid var(--line)!important}
+.vn-choice{background:rgba(24,17,34,.80)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.vn-choice:active{background:rgba(155,84,255,.38)!important}
+.portrait{filter:drop-shadow(0 10px 24px rgba(0,0,0,.65))!important}
+.bg-layer{filter:saturate(.92) brightness(.86)}
+
+/* 档案 / 换装容器 */
+#viewArchive{background:transparent!important}
+/* 满屏：标题区去掉，iframe 顶到刘海安全区，底部只留操作条 */
+#viewDress,#viewArchive{padding:0 0 6px!important}
+#viewDress h2,#viewDress .sub,#viewArchive h2,#viewArchive .sub{display:none!important}
+.dress-frame,.archive-wrap{
+  height:calc(100dvh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+  min-height:0!important;max-height:none!important;
+  margin-top:env(safe-area-inset-top)!important;border-radius:0!important;
+  width:100%!important;
+}
+#viewDress>.btn,#viewArchive .actbar{margin:6px 10px 0!important}
+#viewArchive .actbar .btn{height:44px}
+#viewArchive h2{text-shadow:0 2px 10px rgba(0,0,0,.5)!important}
+#viewArchive .sub{color:rgba(255,255,255,.70)!important}
+.archive-wrap,.dress-frame{
+  border:1px solid var(--line)!important;border-radius:16px!important;
+  background:rgba(12,7,20,.45)!important;box-shadow:0 14px 36px -18px rgba(0,0,0,.85)!important;
+}
+#viewArchive .btn{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important}
+
+/* 面板 / 结算 / 记录 */
+.panel{background:var(--card)!important;border:1px solid var(--line)!important;
+  box-shadow:0 14px 36px -18px rgba(0,0,0,.85)!important;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.score-big{color:#fff!important;text-shadow:0 0 26px rgba(155,84,255,.7)}
+.score-lbl{color:rgba(255,255,255,.55)!important}
+.tag-line{background:rgba(255,255,255,.10)!important;color:#fff!important;border:1px solid var(--line)!important}
+.tag-line.done{background:rgba(255,255,255,.05)!important;color:rgba(255,255,255,.40)!important}
+/* 结算页：脱标签清单（跟随整体暗色皮肤） */
+#viewResult .panel{background:rgba(22,15,32,.74)!important;border:1px solid rgba(255,255,255,.18)!important}
+#viewResult .score-big{color:#fff!important}
+.xlist{margin-top:12px;max-height:32vh;overflow:auto;text-align:left;
+  border-top:1px solid rgba(255,255,255,.16);padding-top:10px}
+.xrow{padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
+.xrow s{display:block;font-size:13px;color:rgba(255,255,255,.52);text-decoration-thickness:1px;margin-bottom:3px}
+.xrow em{display:block;font-style:normal;font-size:11.5px;line-height:1.65;color:rgba(255,255,255,.88)}
+.xempty{display:block;font-size:12px;color:rgba(255,255,255,.62);line-height:1.8}
+#finalQuote,#viewResult .panel div,.field label{color:rgba(255,255,255,.78)!important}
+
+/* ===== 立绘/对话框 新版（三指宽基准） ===== */
+.vn-wrap{--f:11.2vh}
+#porNPC{bottom:auto!important;top:0;height:auto;width:auto;object-position:bottom center;left:50%!important;right:auto!important}
+#porNPC,#porNPC.show{transform:translateX(-50%)!important}
+#porNPC.p-doc{height:83.3%!important;top:16.7%!important}
+#porNPC.p-street{height:101.9%!important;top:5.5%!important}
+.portrait.bust{transform:none!important;bottom:calc(var(--f)*3)!important;top:auto!important;
+  height:min(calc(var(--f)*2.1),188px)!important;width:auto!important;max-width:none;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.portrait.bust.show{transform:none!important}
+#porOther{left:12px!important;right:auto!important;opacity:0;pointer-events:none}
+#porOther.show{opacity:1}
+#porMC{right:12px!important;left:auto!important}
+.vn-box{top:calc(100% - var(--f)*3)!important;bottom:auto!important;height:auto!important;min-height:0!important;
+  display:block!important;padding:14px 17px!important}
+.vn-next{margin-top:9px!important}
+.vn-choices{bottom:calc(8px + var(--f)*3 + 8px)!important}
+
+#soundBtn{position:fixed;right:14px;top:14px;z-index:120;width:42px;height:42px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.28);background:rgba(20,14,30,.5);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:17px;line-height:1;
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+#soundBtn.on{border-color:rgba(185,128,255,.8);color:#E8D8FF;box-shadow:0 0 0 1px rgba(185,128,255,.35)}
+
+.home-overlay{background:none!important}
+.home-overlay::before{opacity:.28!important}
+.home-menu button, .home-menu .card, .home-menu a, .home-menu div[onclick]{
+  background:rgba(24,16,36,.34)!important;
+  -webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important;
+  border-color:rgba(255,255,255,.16)!important}
+.home-desc{text-shadow:0 1px 10px rgba(0,0,0,.85)!important}
+
+#vnTools{position:absolute;left:12px;top:44px;z-index:40;display:flex;flex-direction:column;gap:8px}
+#vnTools button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  background:rgba(18,12,26,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:#fff;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+#vnTools button:active{transform:scale(.94)}
+#vnLog{position:absolute;inset:0;z-index:120;background:rgba(10,7,16,.86);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;flex-direction:column}
+#vnLog.on{display:flex}
+#vnLog .lg-h{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;
+  color:#fff;font:600 12px/1 var(--mono);letter-spacing:.16em;border-bottom:1px solid rgba(255,255,255,.14)}
+#vnLog .lg-b{flex:1;overflow-y:auto;padding:14px 16px 24px}
+#vnLog .lg-i{margin-bottom:14px}
+#vnLog .lg-i b{display:block;font:600 10px/1 var(--mono);letter-spacing:.14em;color:#C8A8FF;margin-bottom:5px}
+#vnLog .lg-i p{margin:0;font-size:14px;line-height:1.7;color:rgba(255,255,255,.9)}
+#vnLog .lg-e{color:rgba(255,255,255,.45);font-size:13px;text-align:center;padding:30px 0}
+
+.home-menu{margin:0!important}
+.home-desc{font-size:14px!important;margin:0 0 18px!important;text-align:center;color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.8)!important}
+.home-menu b{font-size:17px!important}
+.vn-top{font-size:13.5px!important;line-height:1.5!important}
+
+#vnQuit{position:absolute;inset:0;z-index:130;background:rgba(8,6,14,.34);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;
+  align-items:center;justify-content:center;padding:24px}
+#vnQuit.on{display:flex}
+#vnQuit .q-card{width:100%;max-width:280px;border-radius:18px;padding:22px 18px 16px;
+  background:rgba(24,16,36,.38)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(150%)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;
+  border:1px solid rgba(255,255,255,.26)!important;text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16)}
+#vnQuit .q-t{font-size:15px;color:#fff;line-height:1.6;margin:0 0 4px}
+#vnQuit .q-s{font-size:12px;color:rgba(255,255,255,.55);margin:0 0 16px}
+#vnQuit .q-b{display:flex;gap:10px}
+#vnQuit .q-b button{flex:1;height:40px;border-radius:10px;font-size:14px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);color:#fff}
+#vnQuit .q-b button.q-yes{background:#8B4DFF;border-color:#8B4DFF;font-weight:600}
+
+/* ===== 奖状 ===== */
+#certWrap{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;
+  background:rgba(6,4,12,.72);padding:18px}
+#certWrap.on{display:flex}
+#certBox::-webkit-scrollbar{display:none}
+#certBox{position:relative;width:min(92vw,420px);max-height:88vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;border-radius:6px;
+  box-shadow:0 30px 80px rgba(0,0,0,.65)}
+#certBox.unroll{animation:unroll .72s cubic-bezier(.22,.9,.24,1) both;will-change:clip-path}
+@keyframes unroll{
+  0%{clip-path:inset(0 0 96% 0);transform:translateY(6px)}
+  100%{clip-path:inset(0 0 0 0);transform:none}
+}
+#certBox canvas{display:block;width:100%;height:auto}
+.cert-rod{position:absolute;left:-6px;right:-6px;height:14px;border-radius:8px;
+  background:linear-gradient(180deg,#C9B4F0,#8C6FC0 60%,#5B3E8E);
+  box-shadow:0 3px 10px rgba(0,0,0,.5);z-index:2}
+.cert-rod.t{top:-7px}
+.cert-rod.b{bottom:-7px}
+#certTools{position:fixed;right:14px;top:14px;display:flex;gap:8px;z-index:420}
+#certTools button{border:0;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;
+  background:rgba(255,255,255,.9);color:#3B1069;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#certTools button.ghost{background:rgba(20,12,32,.72);color:#fff}
+/* 去掉结果页滚动条 */
+
+#crossList, .xlist{scrollbar-width:none;-ms-overflow-style:none}
+#crossList::-webkit-scrollbar, .xlist::-webkit-scrollbar{width:0;height:0;display:none}
+
+#confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:430}
+</style>
+</head>
+<body>
+<div id="phone">
+<main>
+  <!-- 起始页 -->
+  <section id="viewHome" class="view active">
+    <button id="soundBtn" class="off" aria-label="开关声音" title="开关声音">🔇</button>
+
+    <div class="home-hero">
+      <video id="heroVid" src="assets/intro.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"
+             poster="assets/moss_logo.jpg" aria-label="Moss 品牌动画"
+             onclick="this.paused&&this.play().catch(()=>{})"></video>
+    </div>
+    <div class="home-overlay">
+      <p class="home-desc">世上没有标准，只有合适。</p>
+      <div class="home-menu">
+        <button onclick="startGame()"><span class="ico">▶</span><span><b>开始游戏</b></span><span class="ar">›</span></button>
+        <button onclick="go('viewRecords')"><span class="ico">▤</span><span><b>模拟记录</b><small>游戏进度与历史记录</small></span><span class="ar">›</span></button>
+        <button onclick="window.open('fitting_3d.html','_blank')"><span class="ico">◈</span><span><b>3D 虚拟试衣间</b><small>参数化体态 · 试衣体验</small></span><span class="ar">›</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 姓名页 -->
+  <section id="viewName" class="view">
+    <div class="name-wrap">
+      <h2>开始之前</h2>
+      <p class="sub">写下你的名字，故事从这里开始。</p>
+      <input class="name-input" id="nameInput" maxlength="12" placeholder="请输入你的名字" onkeydown="if(event.key==='Enter')confirmName()">
+      <p class="name-hint">最多 12 个字</p>
+      <button class="btn" style="width:100%" onclick="confirmName()">确认，走进故事 →</button>
+    </div>
+  </section>
+
+  <!-- 剧情页 -->
+  <section id="viewVN" class="view">
+    <div class="vn-wrap">
+      <div id="bgA" class="bg-layer"></div><div id="bgB" class="bg-layer"></div>
+      <div class="vn-shade"></div>
+      <div class="vn-top" id="vnTop"></div>
+  <div id="vnQuit"><div class="q-card">
+    <p class="q-t">要返回首页吗？</p>
+    <p class="q-s">本章进度会保留，可以从「模拟记录」继续。</p>
+    <div class="q-b"><button id="qNo">再待一会儿</button><button id="qYes" class="q-yes">返回首页</button></div>
+  </div></div>
+  <div id="vnTools">
+    <button id="vnBack" aria-label="退出">←</button>
+    <button id="vnHist" aria-label="历史回顾">▤</button>
+  </div>
+  <div id="vnLog"><div class="lg-h"><span>本 章 回 顾</span><button id="vnLogClose" style="background:none;border:0;color:#fff;font-size:18px">✕</button></div><div class="lg-b" id="vnLogBody"></div></div>
+
+      <img id="porNPC" class="portrait left" src="assets/por_marcus_doc.png" alt="马库斯">
+      <img id="porMC" data-alt-src="assets/mc_ch34.png" class="portrait bust right" src="assets/mc_ch12.png" alt="你">
+      <img id="porOther" class="portrait bust left" src="assets/npc_short.png" alt="">
+      <div class="vn-choices" id="choices"></div>
+      <div class="vn-box" id="vnBox" onclick="advance()">
+        <div class="vn-head">
+          <div class="vn-speaker" id="speaker"></div>
+          <button class="vn-skip" type="button" onclick="event.stopPropagation();skipAct()">跳过本章 → 笔记</button>
+        </div>
+        <div class="vn-text" id="vtext"></div>
+        <div class="vn-next" id="nextHint">点击继续 ▾</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 档案页 -->
+  <section id="viewArchive" class="view">
+    <h2 id="archTitle">马库斯的档案</h2>
+    <p class="sub" id="archSub">对话中获得的认识，会记录在这里。</p>
+    <div class="archive-wrap"><iframe id="archiveFrame" src="archive.html" title="马库斯档案"></iframe></div>
+    <div class="actbar">
+      <button class="btn ghost" style="flex:1;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);box-shadow:none;display:none" id="archBack" onclick="backToDress()">← 返回调整造型</button>
+      <button class="btn" style="flex:1" id="archNext" onclick="afterArchive()">看完了，继续 →</button>
+    </div>
+  </section>
+
+  <!-- 换装页 -->
+  <section id="viewDress" class="view">
+    <h2>为他设计一套造型</h2>
+    <p class="sub">结合档案里的认识，为他挑选衣服。完成后按条件划掉已满足的标签。</p>
+    <iframe id="dressFrame" class="dress-frame" src="dress_male.html" title="换装"></iframe>
+    <button class="btn ghost" style="width:100%;margin-top:10px" onclick="finishDress()">完成搭配，查看结果 →</button>
+  </section>
+
+  <!-- 结算页 -->
+  <section id="viewResult" class="view">
+    <h2>委托完成</h2>
+    <p class="sub">对照档案，看看这身衣服替他划掉了哪些刻板标签。</p>
+    <div class="panel">
+      <div class="score-big" id="finalScore">0</div>
+      <div class="score-lbl">脱标签进度</div>
+      <div id="finalQuote" style="font-size:13px;line-height:1.9;color:#5B4A75;margin-bottom:14px"></div>
+      <div style="font-size:12px;line-height:1.8;color:#6E5F85">这一身让他身上 <b id="doneCount" style="color:#E03131">0</b> / 7 条刻板标签不再成立</div>
+      <div class="xlist" id="crossList"></div>
+      <button class="btn ghost" style="width:100%;margin-top:12px" onclick="go('viewArchive')">返回档案查看 →</button>
+    </div>
+    <div class="actbar">
+      <button class="btn ghost" style="flex:1" onclick="go('viewHome')">返回首页</button>
+      <button class="btn" style="flex:1" onclick="restart()">再玩一次</button>
+    </div>
+  </section>
+
+  <!-- 模拟记录 -->
+  <section id="viewRecords" class="view">
+    <h2>模拟记录</h2>
+    <p class="sub">游戏进度与历史。</p>
+    <div class="panel" id="recBox"></div>
+    <button class="btn ghost" style="width:100%;margin-top:10px" onclick="go('viewHome')">← 返回首页</button>
+  </section>
+
+  <!-- 我的档案 -->
+  <section id="viewProfile" class="view">
+    <h2>我的档案</h2>
+    <p class="sub">主控信息会显示在剧情里。</p>
+    <div class="panel">
+      <div class="field" style="margin-bottom:14px"><label style="display:block;font-size:12px;color:#6B5C44;margin-bottom:6px">主控姓名</label>
+        <input class="name-input" id="profileName" maxlength="12" style="text-align:left"></div>
+      <button class="btn" style="width:100%" onclick="saveProfile()">保存</button>
+    </div>
+    <button class="btn ghost" style="width:100%;margin-top:10px" onclick="go('viewHome')">← 返回首页</button>
+  </section>
+
+  <!-- 3D 试衣间（复用主页面） -->
+  <section id="viewFit3D" class="view">
+    <h2>3D 虚拟试衣间</h2>
+    <p class="sub">在新窗口打开完整的 3D 试衣间。</p>
+    <button class="btn" style="width:100%" onclick="window.open('fitting_3d.html','_blank')">打开 3D 试衣间 →</button>
+    <button class="btn ghost" style="width:100%;margin-top:10px" onclick="go('viewHome')">← 返回首页</button>
+  </section>
+</main>
+</div>
+
+<script>
+/* ===== 剧情数据：马库斯 5 幕 ===== */
+const BG={clinic:'assets/bg_clinic.jpg',market:'assets/bg_market.jpg',room:'assets/bg_tattoo_room.jpg',
+          old:'assets/bg_oldroom.jpg',studio:'assets/bg_tattoo_studio.jpg'};
+const NPC='马库斯', MC='主控', THINK='内心';
+// 每条: {bg,who,text,think?}  who: NPC/MC/THINK/旁白
+const ACTS=[
+ {title:'第一章 · 牙科诊所——看起来不好接近？',bg:'clinic',tags:[
+   ['温柔','真实感受','诊疗过程一直注意我的感受'],
+   ['有耐心','真实感受','把每一步都解释清楚，不舒服就停下来']],
+  lines:[
+   {who:'旁白',text:'智齿发炎，疼了好几天，你终于来挂号。\n诊室里器械碰撞的声音很轻，你还是紧张地盯着天花板。'},
+   {who:NPC,text:'你好，今天是右边下面这颗智齿不舒服，对吗？'},
+   {who:MC,text:'嗯，已经疼好几天了。'},
+   {who:NPC,text:'先别紧张，我看看情况。等会儿如果觉得不舒服，就举一下左手，我会停下来。'},
+   {who:MC,text:'真的会停吗？'},
+   {who:NPC,text:'当然，不然你举手是为了跟我打招呼吗？'},
+   {who:'旁白',text:'你忍不住笑了。'},
+   {who:'旁白',text:'治疗结束后，他起身整理器械，走到柜子旁拿病历。你注意到他的义肢。'},
+   {who:MC,text:'医生，你的腿……'},
+   {who:NPC,text:'哦，义肢。没事，已经习惯了。'},
+   {who:MC,text:'平时工作会不会不方便？'},
+   {who:NPC,text:'有时候会有点麻烦，不过工作还是照常做。倒是你，今天表现不错，没哭啊。'},
+   {who:MC,text:'我才没有要哭！'},
+   {who:NPC,text:'好好好，没哭没哭。'},
+   {who:'旁白',text:'你离开诊室时，听见候诊区两位患者在低声说话。'},
+   {who:'患者A',face:'pony',text:'刚刚那个医生是黑人吧？个子好高，看起来还有点凶。'},
+   {who:'患者B',face:'long',text:'我刚开始也吓了一跳，不过看诊好像还挺细心的。'},
+   {who:'患者A',face:'pony',text:'是吗？我还以为他是那种不太好接近的人。'},
+   {who:'旁白',text:'马库斯刚好从诊室出来，听见了最后一句。他没有明显不悦，只是笑着问。'},
+   {who:NPC,text:'需要帮忙预约下一次复查吗？'},
+   {who:'患者A',face:'pony',text:'啊，不用了，谢谢医生。'},
+   {who:THINK,text:'原来别人也会因为他的外表，对他产生这样的印象吗？\n可是刚才给我看牙的时候，他明明那么温柔。'}]},
+
+ {title:'第二章 · 艺术市集——医生就该有医生的样子？',bg:'market',tags:[
+   ['纹身师','重新认识','原来他还有另一份工作'],
+   ['喜欢艺术','重新认识','摊位上全是他自己画的图'],
+   ['有自己的审美','深入了解','图案讲究结构，不只是随手涂']],
+  lines:[
+   {who:'旁白',text:'周末，你在艺术市集闲逛，被一个摊位上的手绘图案吸引。摊主正低头整理作品，越看越眼熟。'},
+   {who:MC,text:'……医生？'},
+   {who:NPC,text:'噢！是你啊。智齿最近怎么样？'},
+   {who:MC,text:'已经好了！没想到会在这里遇到你。'},
+   {who:NPC,text:'哈哈，今天不用叫我医生，叫我名字就行。'},
+   {who:MC,text:'这些都是你画的吗？好特别。'},
+   {who:NPC,text:'嗯，有些是纹身设计，有些是平时随手画的。'},
+   {who:MC,text:'等等，你还是纹身师？'},
+   {who:NPC,text:'对啊，怎么，很意外吗？'},
+   {who:MC,text:'有一点！我还以为你平时只在诊所工作。'},
+   {who:NPC,text:'那我可太无聊了。'},
+   {who:'旁白',text:'这时，一位来逛市集的顾客拿起他的作品册。'},
+   {who:'顾客',face:'short',text:'这些图案挺酷的。你是专业纹身师？'},
+   {who:NPC,text:'对，自己有个小工作室。'},
+   {who:'顾客',face:'short',text:'那你平时应该挺叛逆的吧？感觉纹身师都挺有个性的。'},
+   {who:NPC,text:'哈哈，可能吧。不过我也得按时上班，明天还得去医院呢。'},
+   {who:'顾客',face:'short',text:'啊？你还有正经工作？'},
+   {who:NPC,text:'等一下，纹身师就不算正经工作了吗？'},
+   {who:'旁白',text:'顾客有点尴尬地笑了笑。'},
+   {who:'顾客',face:'short',text:'不是不是，我就是没想到你还是医生。'},
+   {who:NPC,text:'牙医。放心，我不会拿纹身针给你拔牙的。'},
+   {who:'旁白',text:'你笑出声。这时你注意到他的唇钉。'},
+   {who:MC,text:'哥，你的唇钉是……'},
+   {who:'旁白',text:'他几乎是条件反射地抬手捂住嘴。'},
+   {who:NPC,text:'假的！假的！'},
+   {who:MC,text:'我还没问完呢！'},
+   {who:NPC,text:'你那个表情已经问完了。'},
+   {who:THINK,text:'之前我只知道他是一位牙医，却没想到他还经营着自己的纹身工作室。\n好像很多时候，我们都会习惯性地把一个人放进某种固定的身份里。'}]},
+
+ {title:'第三章 · 纹身工作室——他真的需要别人照顾吗？',bg:'room',tags:[
+   ['认真负责','深入了解','为了一个位置反复改稿'],
+   ['珍惜亲情','深入了解','那件旧外套他一直留着']],
+  lines:[
+   {who:'旁白',text:'后来你偶尔会来工作室找他聊天。这天刚进门，就看见他正和一位客人讨论设计稿。'},
+   {who:'客人',face:'long',text:'我还是觉得这个位置不太好，能不能再调整一下？'},
+   {who:NPC,text:'可以。你是觉得视觉上太挤，还是担心以后活动时不方便？'},
+   {who:'客人',face:'long',text:'主要是太挤了。'},
+   {who:NPC,text:'那我们把线条稍微放开一点，你看看。'},
+   {who:'旁白',text:'他低头认真修改，反复确认细节。等客人离开，他才注意到你。'},
+   {who:NPC,text:'来啦？今天怎么有空？'},
+   {who:MC,text:'路过，进来看看。刚才那个客人要求还挺多的。'},
+   {who:NPC,text:'哈哈，纹身嘛，毕竟要留在身上的，当然得让人满意。'},
+   {who:'旁白',text:'门外，一位搬运人员正要把一箱物料搬进来。'},
+   {who:'搬运人员',face:'cap',text:'哎，你不用过来搬了吧？你这个情况还是坐着指挥就行，别弄伤自己。'},
+   {who:NPC,text:'没事，我可以自己来。'},
+   {who:'搬运人员',face:'cap',text:'还是小心点吧。你们这种情况，做事最好还是让别人帮忙。'},
+   {who:NPC,text:'谢谢提醒，不过我知道自己的情况。需要帮忙的时候我会说的。'},
+   {who:'旁白',text:'他笑着接过一小箱物料，转身放到工作台旁。'},
+   {who:'旁白',text:'整理物料时，他从柜子里拿出一件旧外套。'},
+   {who:MC,text:'这件衣服还留着啊？'},
+   {who:NPC,text:'嗯，我哥以前帮我买的。'},
+   {who:MC,text:'他眼光不错嘛。'},
+   {who:NPC,text:'那当然。当时我刚开始适应义肢，他非拉着我去买衣服，逛了好几家店才买到这件。'},
+   {who:MC,text:'你们关系很好啊。'},
+   {who:NPC,text:'是啊。不过现在他结婚了，有自己的小家庭，不跟我住了。'},
+   {who:MC,text:'啊……对不起。'},
+   {who:NPC,text:'嗯？怎么了？'},
+   {who:MC,text:'我还以为他已经……'},
+   {who:'旁白',text:'他愣了一秒，随后笑出了声。'},
+   {who:NPC,text:'哈哈哈哈！你想哪儿去了？人好着呢！就是现在见面得提前预约，忙着陪老婆孩子。'},
+   {who:NPC,text:'放心吧，下次见面我还得让他帮我参谋穿搭呢。'},
+   {who:NPC,text:'以前天天嫌他管得多，现在没人催我穿秋裤了，反而还有点不习惯。'},
+   {who:THINK,text:'他似乎早就习惯了别人主动替他判断什么能做、什么不能做。\n可接受别人的好意，和被别人安排生活，是两回事。'}]},
+
+ {title:'第四章 · 一份服装委托——你想穿成什么样？',bg:'studio',tags:[
+   ['重视穿着便利','委托需求','裤腿要方便穿脱，活动不磨'],
+   ['希望表达自我','委托需求','不想因为身体条件放弃喜欢的样子'],
+   ['喜欢个性化设计','委托需求','图案要和衣服的结构结合']],
+  lines:[
+   {who:'旁白',text:'一段时间后，他要参加一场纹身艺术交流活动，需要展示作品，也会和其他纹身师交流。\n这次他想认真准备一套完整的造型。'},
+   {who:'旁白',text:'你来到工作室时，他正在和活动负责人通电话。'},
+   {who:'负责人',face:'short',text:'马库斯，这次活动会有媒体拍摄，服装最好稍微正式一些。'},
+   {who:NPC,text:'正式一点没问题，不过我还是想保留自己的风格。'},
+   {who:'负责人',face:'short',text:'你平时那些印花和饰品可能有点太抢眼了。还有，你的义肢……如果可以的话，建议穿长裤遮一下，整体看起来会更统一。'},
+   {who:NPC,text:'为什么要遮起来？'},
+   {who:'负责人',face:'short',text:'没有别的意思，只是觉得正式活动还是整洁、低调一点比较好。'},
+   {who:NPC,text:'我明白你的意思。不过我不觉得它影响整体造型。'},
+   {who:'负责人',face:'short',text:'好吧，那你自己考虑一下。'},
+   {who:'旁白',text:'电话挂断。'},
+   {who:MC,text:'他是不是对你的穿着要求挺多的？'},
+   {who:NPC,text:'也不算吧。不过好像很多人都觉得，参加正式活动就得穿成某种样子。'},
+   {who:MC,text:'那你自己想穿什么？'},
+   {who:NPC,text:'我想要有点个性，但也不能只是把自己喜欢的图案印在衣服上。我希望图案能和衣服的结构结合起来。'},
+   {who:'旁白',text:'他翻出几张自己的图案稿。'},
+   {who:NPC,text:'比如这里，可以做成拼接或者刺绣。还有裤腿，我希望穿脱方便，活动起来也不要磨到。'},
+   {who:MC,text:'那我们可以从你喜欢的设计出发，再考虑版型和结构。'},
+   {who:NPC,text:'对了，你之前不是说在做一个关于不同身体条件穿衣体验的项目吗？'},
+   {who:MC,text:'嗯。'},
+   {who:NPC,text:'那正好。我平时买衣服也会考虑义肢穿戴的问题，但我不想因为这个，就只能穿某几种固定版型。'},
+   {who:MC,text:'衣服应该适应穿衣的人，而不是让人去迁就衣服。'},
+   {who:NPC,text:'这句话我喜欢。'},
+   {who:MC,text:'那你可得好好配合我。'},
+   {who:NPC,text:'没问题。不过我审美要求很高。'},
+   {who:MC,text:'看出来了，唇钉都要假的。'},
+   {who:NPC,text:'……你怎么还记着这个！'},
+   {who:THINK,text:'我以前总觉得，只要考虑到他的身体条件，就能为他设计出合适的衣服。\n现在我发现，真正重要的不只是方便穿脱——他也有喜欢的颜色、图案和风格，不需要为了身体条件放弃自己喜欢的样子。'}]}
+];
+
+/* ===== 状态 ===== */
+const SAVE='moss_game_v1';
+const S={view:'viewHome',name:'',act:0,step:0,page:0,tags:[],satisfied:[],score:0,finished:false,crossed:[],lastLook:null,newHit:[]};
+function save(){try{localStorage.setItem(SAVE,JSON.stringify({name:S.name,act:S.act,tags:S.tags,satisfied:S.satisfied,score:S.score,finished:S.finished}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'{}');Object.assign(S,d);}catch(e){}}
+
+const $=id=>document.getElementById(id);
+function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');S.view=id;
+  $('phone').scrollTop=0;window.scrollTo(0,0);
+  if(id==='viewProfile')$('profileName').value=S.name||'';
+  if(id==='viewRecords')renderRecords();
+  if(id==='viewArchive'){
+    pushTags();
+    const isFinal=!!$('archTitle').textContent.includes('委托完成');
+    $('archBack').style.display=isFinal?'block':'none';
+  }
+}
+function startGame(){if(!S.name){go('viewName');return;}S.act=0;S.step=0;S.tags=[];S.satisfied=[];S.finished=false;save();playAct();}
+function confirmName(){const v=$('nameInput').value.trim();if(!v){$('nameInput').focus();return;}S.name=v.slice(0,12);save();startGame();}
+function saveProfile(){const v=$('profileName').value.trim();if(v)S.name=v.slice(0,12);save();alert('已保存');go('viewHome');}
+function restart(){S.act=0;S.step=0;S.page=0;S.tags=[];S.satisfied=[];S.score=0;S.finished=false;save();go('viewHome');}
+
+/* ===== 分页（每页约 60 字） ===== */
+function pagesOf(t){const ss=(String(t||'').match(/[^。！？；\n]+[。！？；]?/g)||[]).map(x=>x.trim()).filter(Boolean);
+  const out=[];let cur='';for(const s of ss){if(cur&&cur.length+s.length>58){out.push(cur);cur=s;}else cur+=s;}
+  if(cur)out.push(cur);return out.length?out:[''];}
+function fillName(t){return String(t||'').replace(/主控/g,'你').replace(/\{name\}/g,S.name||'你');}
+
+/* ===== 剧情渲染 ===== */
+let bgCur='',bgToggle=false;
+function setBg(key){if(!key||key===bgCur)return;const url=BG[key];if(!url)return;
+  const a=bgToggle?'bgB':'bgA',b=bgToggle?'bgA':'bgB';bgToggle=!bgToggle;
+  $(b).style.backgroundImage='url('+url+')';$(b).classList.add('show');$(a).classList.remove('show');bgCur=key;}
+const NPC_FACE={'pony':'assets/npc_pony.png','long':'assets/npc_long.png','short':'assets/npc_short.png','cap':'assets/npc_cap.png'};
+function showPortrait(n,act){
+  try{ var mcEl=document.getElementById("porMC"); if(mcEl){ var alt=mcEl.getAttribute("data-alt-src"); var want=(typeof S!=="undefined"&&S.act>=2)?alt:"assets/mc_ch12.png"; if(alt&&mcEl.getAttribute("src")!==want) mcEl.setAttribute("src",want); } }catch(e){}
+
+  const who=n&&n.who;
+  const npc=$('porNPC'),mc=$('porMC'),ot=$('porOther');
+  npc.classList.remove('show');mc.classList.remove('show');if(ot)ot.classList.remove('show');
+  if(who===NPC){
+    const hosp=act&&act.bg==='clinic';
+    npc.src=hosp?'assets/marcus_doc.png':'assets/marcus_street.png';
+    npc.classList.toggle('p-doc',!!hosp);npc.classList.toggle('p-street',!hosp);
+    npc.classList.add('show');
+  }else if(who===MC){mc.classList.add('show');}
+  else if(who&&who!==THINK&&who!=='旁白'&&ot){
+    const NAME_FACE={'患者A':'pony','患者B':'long','顾客':'short','搬运人员':'cap','负责人':'short'};
+  var _fk=NAME_FACE[(n&&n.who)]||(n&&n.face)||'short';
+  const k=NPC_FACE[_fk]||'assets/npc_short.png';
+    ot.src=k;ot.classList.add('show');
+  }
+}
+function renderVN(){
+  const act=ACTS[S.act];if(!act)return;
+  const n=act.lines[S.step];if(!n){showArchive();return;}
+  setBg(act.bg);
+  $('vnTop').textContent=String(act.title).split('——')[0];
+  showPortrait(n,act);
+  const box=$('vnBox');const thought=(n.who===THINK||n.who==='旁白');
+  box.classList.toggle('thought',thought);
+  $('speaker').textContent=n.who==='旁白'?'':(n.who===THINK?' thoughts · 你' : n.who===MC?'你':n.who);
+  const pg=pagesOf(n.text);$('vtext').textContent=fillName(pg[Math.min(S.page,pg.length-1)]||'');
+  $('nextHint').textContent=(S.page<pg.length-1)?'点击继续 ▾':'点击继续 ▾';
+  $('choices').innerHTML='';box.style.display='';
+}
+function advance(){const act=ACTS[S.act];if(!act)return;const n=act.lines[S.step];
+  if(!n)return;const pg=pagesOf(n.text);
+  if(S.page<pg.length-1){S.page++;renderVN();return;}
+  S.step++;S.page=0;renderVN();}
+function skipAct(){if(!ACTS[S.act])return;showArchive();}
+function playAct(){S.step=0;S.page=0;bgCur='';go('viewVN');renderVN();}
+
+/* ===== 档案 ===== */
+function showArchive(){const a=ACTS[S.act];$('archTitle').textContent=a.title;
+  $('archSub').textContent='本幕新增 '+a.tags.length+' 条认识，已写入档案。';
+  $('archNext').textContent=(S.act<ACTS.length-1)?'看完了，进入下一章 →':'看完了，开始换装委托 →';
+  for(const t of a.tags)if(!S.tags.some(x=>x[0]===t[0]))S.tags.push(t);
+  save();go('viewArchive');pushTags();}
+function pushTags(){const f=$('archiveFrame');if(!f||!f.contentWindow)return;
+  f.contentWindow.postMessage({source:'moss',type:'setTags',tags:S.tags,satisfied:S.satisfied,act:S.act},'*');
+  f.contentWindow.postMessage({source:'moss',type:'crossLabels',idx:S.crossed||[],can:(S.canTear||[])},'*');
+  f.contentWindow.postMessage({source:'moss',type:'revealLabels',count:[1,3,5,7][Math.min(3,S.act||0)]},'*');
+  f.contentWindow.postMessage({source:'moss',type:'openNotes'},'*');}
+function afterArchive(){if(S.finished){go('viewResult');return;}
+  if(S.act<ACTS.length-1){S.act++;save();playAct();}
+  else{go('viewDress');}}
+function backToDress(){go('viewDress');}
+function showArchiveResult(){S.finished=true;save();
+  $('archTitle').textContent='委托完成 · 档案核对';
+  $('archSub').textContent='划线 = 这身衣服已经让这条标签不成立；没划的仍贴在他身上。';
+  $('archNext').textContent='查看结算 →';
+  go('viewArchive');pushTags();
+  const f=$('archiveFrame');if(f&&f.contentWindow)f.contentWindow.postMessage({source:'moss',type:'markSatisfied',texts:S.satisfied},'*');}
+window.addEventListener('message',e=>{const d=e.data;if(!d||(d.source!=='moss'&&d.source!=='ateliermuse'))return;
+  if(d.type==='archiveReady')pushTags();
+  if(d.type==='tearLabel'){
+        var ti=d.idx; if(typeof ti==='number' && S.crossed.indexOf(ti)<0){ S.crossed=S.crossed.concat([ti]).sort(function(a,b){return a-b;}); }
+        if(S.canTear) S.canTear=S.canTear.filter(function(i){return i!==ti;});
+        S.score=Math.round(S.crossed.length/7*100); save(); renderResult(); pushCrossed(); return;
+      }
+      if(d.type==='done'){
+    const look=d.look||{};const vals=Object.values(look).filter(Boolean).map(x=>x.name||x.key||'');
+    const txt=vals.join(' ');
+    // 满足判定：造型关键词命中标签含义
+    const KEYS={'有明确的穿衣喜好':['图案','层次','印花','拼接'],'喜欢个性化设计':['刺绣','拼接','改造','设计'],
+      '重视穿着便利':['开合','宽松','便捷','舒适'],'希望表达自我':['个性','图案','复古','艺术'],
+      '不愿被单一版型限制':['宽松','直筒','廓形','大码'],'温柔':['柔和','浅色','素雅'],
+      '有耐心':['简约','细致'],'专业可靠':['简洁','利落'],'幽默':['有趣','夸张'],
+      '身体经历不易':['开合','便捷','义肢'],'纹身师':['暗色','皮革','个性'],'热爱艺术':['艺术','图案','印花'],
+      '幽默风趣':['有趣','亮色'],'穿着有个性':['个性','夸张','配饰'],'喜欢饰品':['配饰','金属','亮色'],
+      '牙医兼纹身师':['拼接','层次'],'认真负责':['简洁','利落'],'喜欢绘画':['图案','印花','手绘'],
+      '有自己的艺术风格':['艺术','设计','个性'],'重视他人的故事':['复古','怀旧'],'热爱自己的工作':['舒适','便捷'],
+      '珍惜亲情':['复古','沉稳'],'重视回忆':['复古','怀旧'],'有自己的生活动力':['亮色','活力'],
+      '哥哥曾给予重要支持':['复古','温暖']};
+    S.satisfied=S.tags.filter(t=>(KEYS[t[0]]||[]).some(k=>txt.includes(k))).map(t=>t[0]);
+    // —— 刻板标签：按造型属性累计划掉 ——
+    S.lastLook=look;
+    var hit=crossedBy(look);
+    S.newHit=hit;
+    S.canTear=hit.filter(function(i){ return (S.crossed||[]).indexOf(i)<0; });
+    S.crossed=S.crossed||[];
+    S.score=Math.round(S.crossed.length/7*100);
+    save();
+    renderResult();showArchiveResult();pushCrossed();
+  }
+  if(d.type==='back')go('viewArchive');
+});
+/* ===== 刻板标签判定：造型属性 → 能划掉哪几条 ===== */
+const LABELS=[
+  "看起来不好接近",
+  "纹身师应该叛逆",
+  "不像传统医生",
+  "身体不方便",
+  "需要别人照顾",
+  "正式场合应该低调",
+  "义肢应该遮起来"
+];
+/* 41 件衣服的属性（与 dress_male.html 的 MANIFEST id 对应） */
+const ATTR={
+  shoes01:["camo","sporty"],shoes02:["print","quirk"],shoes03:["print","clean"],shoes04:["metal","sporty"],
+  shoes05:["neon","sporty"],shoes06:["clean","sporty"],shoes07:["clean","sporty"],shoes08:["workwear","metal"],
+  bottom01:["clean","fitted"],bottom02:["denim","quirk"],bottom03:["print","sporty"],bottom04:["print","neon"],
+  bottom05:["sporty","neon"],bottom06:["workwear","loose"],bottom07:["denim","quirk"],bottom08:["print","fur"],
+  bottom09:["metal","neon"],bottom10:["workwear","loose"],bottom11:["camo","loose"],bottom12:["neon","loose"],
+  top01:["leather","cover"],top02:["print","sporty"],top03:["clean","cover"],top04:["quirk","fitted"],
+  top05:["neon","layered","cover"],top06:["fur","leather","cover"],top07:["print"],top08:["denim","layered","cover"],
+  top09:["sporty"],top10:["clean","sleeveless"],top11:["leather","clean","cover"],top12:["leather","fitted","cover"],
+  top13:["print","loose","cover"],top14:["camo","layered"],
+  hat01:["sporty","clean"],hat02:["quirk","leather"],hat03:["quirk","sporty"],hat04:["quirk","workwear"],
+  hat05:["fur","quirk"],hat06:["leather","quirk"],hat07:["quirk","neon"]
+};
+/* 每条标签"被穿反"的条件（属性需同时具备） */
+const RULES=[
+  ["clean","loose"],
+  ["clean","workwear"],
+  ["clean","fitted"],
+  ["loose","sporty"],
+  ["sleeveless","loose"],
+  ["cover","clean"],
+  ["sleeveless","fitted"]
+];
+/* 为什么这身能划掉它（结算页逐条给出） */
+const WHY=[
+  "松垮的素色，一点也不凶。",
+  "工装配素色，看着像个普通手艺人。",
+  "干净合身，就是标准医生的样子。",
+  "宽松配运动鞋，走路和上下楼都利落。",
+  "无袖宽松，自己就能穿好。",
+  "外面加一件、颜色素净，正式场合也稳。",
+  "无袖利落，腿和义肢都不用藏。"
+];
+function lookAttrs(look){
+  const a=new Set();
+  Object.keys(look||{}).forEach(function(k){
+    const it=look[k]; if(!it) return;
+    const id=it.id||it.key||'';
+    (ATTR[id]||[]).forEach(function(x){ a.add(x); });
+  });
+  return a;
+}
+function crossedBy(look){
+  const a=lookAttrs(look), hit=[];
+  RULES.forEach(function(req,i){ if(req.every(function(x){ return a.has(x); })) hit.push(i); });
+  return hit;
+}
+function pushCrossed(){
+  const f=$('archiveFrame');
+  if(f&&f.contentWindow) f.contentWindow.postMessage({source:'moss',type:'crossLabels',idx:S.crossed||[],can:(S.canTear||[])},'*');
+}
+
+function renderResult(){
+  const n=(S.crossed||[]).length;
+  $('finalScore').textContent=Math.round(n/7*100)+'%';
+  $('finalQuote').textContent=n>=20?'他把那一身穿上，说：“这样就没人能替我写简历了。”':
+    n>=10?'“还行吧，”他对着镜子侧了侧身，“至少今天他们猜错了一半。”':
+    n>0?'“先这样，”他把外套拉好，“剩下的下次再拆。”':
+    '“这身……好像还什么都没说。”他笑了笑。';
+  $('doneCount').textContent=n;
+  const box=$('crossList');
+  if(box){
+    if(!n){ box.innerHTML='<span class="xempty">这一身其实有几条可以撕——回档案，把标红的那些拖掉，进度才算数。</span>'; }
+    else{
+      box.innerHTML=(S.crossed||[]).map(function(i){
+        return '<div class="xrow"><s>'+LABELS[i]+'</s><em>'+WHY[i]+'</em></div>';
+      }).join('');
+    }
+  }
+}
+function finishDress(){
+  var look=null;
+  try{ var f=$('dressFrame'); if(f&&f.contentWindow&&f.contentWindow.__getLook) look=f.contentWindow.__getLook(); }catch(err){}
+  if(!look) look=S.lastLook||{};
+  window.postMessage({source:'moss',type:'done',look:look},'*');
+}
+
+/* ===== 记录 ===== */
+function renderRecords(){
+  const box=$('recBox');
+  box.innerHTML='<div style="font-size:13px;line-height:2">'+
+    '<div>主控：<b style="color:var(--p-d)">'+(S.name||'未设置')+'</b></div>'+
+    '<div>当前进度：<b style="color:var(--p-d)">'+(S.tags.length?('第 '+Math.min(S.act+1,5)+' 幕 / 共 5 幕'):'未开始')+'</b></div>'+
+    '<div>已收集认识：<b style="color:var(--p-d)">'+S.tags.length+' 条</b></div>'+
+    '<div>最近评分：<b style="color:var(--p-d)">'+(S.score||0)+' 分</b></div></div>'+
+    (S.tags.length?'<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">'+
+      S.tags.map(t=>'<span class="tag-line'+(S.satisfied.includes(t[0])?' done':'')+'">'+t[0]+'</span>').join('')+'</div>':'');
+}
+
+load();
+/* 全局最小字号 13px（含动态内容） */
+(function(){
+  function enforce(){
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var e=all[i], fs=parseFloat(getComputedStyle(e).fontSize);
+      if(fs>0 && fs<13) e.style.fontSize='13px';
+    }
+  }
+  var t=null;
+  function schedule(){ clearTimeout(t); t=setTimeout(enforce,60); }
+  if(document.readyState!=='loading') schedule();
+  else document.addEventListener('DOMContentLoaded',schedule);
+  if(window.MutationObserver) new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
+})();
+
+/* viewResult 自动弹奖状（7/7 时） */
+(function(){
+  var _go=window.go;
+  if(typeof _go==='function'){
+    window.go=function(id){
+      var r=_go.apply(this,arguments);
+      if(id==='viewResult'){
+        setTimeout(function(){
+          try{ var n=(S&&S.crossed&&S.crossed.length)||0;
+               if(n>=7 && window.__certShow) window.__certShow(); }catch(e){}
+        },500);
+      }
+      return r;
+    };
+  }
+})();
+</script>
+
+<script>
+(function(){
+  var v=document.getElementById('heroVid'), b=document.getElementById('soundBtn');
+  if(!b) return;
+  var on=false;
+  try{ on = localStorage.getItem('mr_sound')==='1'; }catch(e){}
+  function apply(){
+    if(v) v.muted = !on;
+    b.classList.toggle('on', on);
+    b.textContent = on ? '🔊' : '🔇';
+    try{ localStorage.setItem('mr_sound', on?'1':'0'); }catch(e){}
+  }
+  apply();
+  b.addEventListener('click', function(e){
+    e.stopPropagation();
+    on = !on;
+    apply();
+    if(on && v){ v.muted=false; v.play().catch(function(){}); }
+  });
+  /* 离开首页就暂停开场视频（音乐随之停止），回到首页再播 */
+  var home=document.getElementById('viewHome');
+  function syncHome(){
+    if(!v) return;
+    var on = home && home.classList.contains('active');
+    if(on){ if(v.paused){ v.play().catch(function(){}); } }
+    else if(!v.paused){ v.pause(); }
+  }
+  if(home && window.MutationObserver){
+    new MutationObserver(syncHome).observe(home,{attributes:true,attributeFilter:['class']});
+  }
+  window.addEventListener('hashchange', syncHome);
+  /* 首次交互时若有声音设置，解除静音 */
+  document.addEventListener('pointerdown', function once(){
+    if(on && v && v.muted){ v.muted=false; v.play().catch(function(){}); }
+    document.removeEventListener('pointerdown', once);
+  });
+})();
+</script>
+
+<script>
+(function(){
+  function cur(){ try{ return ACTS[S.act]; }catch(e){ return null; } }
+  function build(){
+    var act=cur(); var body=document.getElementById('vnLogBody'); if(!body) return;
+    if(!act){ body.innerHTML='<div class="lg-e">还没有记录</div>'; return; }
+    var html=''; var upto=(typeof S.step==='number')?S.step:0;
+    for(var i=0;i<=upto && i<act.lines.length;i++){
+      var l=act.lines[i];
+      if(!l||!l.text) continue;
+      var who=l.who||'旁白';
+      if(who==='旁白') continue;
+      html+='<div class="lg-i"><b>'+who+'</b><p>'+l.text+'</p></div>';
+    }
+    body.innerHTML=html||'<div class="lg-e">本章还没有对话</div>';
+    body.scrollTop=body.scrollHeight;
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(t.id==='vnBack'){ e.stopPropagation(); document.getElementById('vnQuit').classList.add('on'); }
+    if(t.id==='qNo'){ e.stopPropagation(); document.getElementById('vnQuit').classList.remove('on'); }
+    if(t.id==='qYes'){ e.stopPropagation(); document.getElementById('vnQuit').classList.remove('on'); go('viewHome'); }
+    if(t.id==='vnHist'){ e.stopPropagation(); build(); document.getElementById('vnLog').classList.add('on'); }
+    if(t.id==='vnLogClose'){ e.stopPropagation(); document.getElementById('vnLog').classList.remove('on'); }
+    if(t.id==='vnLog'){ e.stopPropagation(); t.classList.remove('on'); }
+  }, true);
+})();
+</script>
+
+<div id="certWrap"><canvas id="confetti"></canvas>
+<div id="certBox">
+  <div class="cert-rod t"></div><div class="cert-rod b"></div>
+  <div id="certTools">
+    <button id="certSave">保存图片</button>
+    <button id="certClose" class="ghost">关闭</button>
+  </div>
+  <canvas id="certCanvas" width="1000" height="1336"></canvas>
+</div></div>
+
+<script>
+(function(){
+  var cvs=document.getElementById('certCanvas'), ctx=cvs.getContext('2d');
+  var W=1000, H=1336;
+  var base=null, baseReady=false;
+  var img=new Image();
+  img.onload=function(){ base=img; baseReady=true; draw(lastName); };
+  img.src='assets/cert.png?v=3';
+
+  var lastName='';
+
+  function drawSign(name){
+    // 底图上的签名线：x 约 231~600，基线约 y=1200（按 1167x1559 等比换算）
+    ctx.save();
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.fillStyle='#4B2378';
+    var size=52, x=232, y=1202;
+    ctx.font='italic '+size+'px "Segoe Script","Brush Script MT","Snell Roundhand",cursive';
+    var w=ctx.measureText(name).width;
+    if(w>360){ size=Math.max(26, size*360/w); ctx.font='italic '+size+'px "Segoe Script","Brush Script MT","Snell Roundhand",cursive'; }
+    ctx.fillText(name, x, y);
+    ctx.restore();
+  }
+
+  function draw(name){
+    lastName = name||'';
+    ctx.clearRect(0,0,W,H);
+    if(baseReady && base){
+      ctx.drawImage(base,0,0,W,H);
+    }else{
+      ctx.fillStyle='#FBFAF7'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#6D28D9'; ctx.font='700 40px sans-serif';
+      ctx.fillText('MOSS', 60, 90);
+    }
+    if(lastName) drawSign(lastName);
+  }
+
+  function nameOf(){
+    try{ if(typeof S!=='undefined' && S && S.name) return S.name; }catch(e){}
+    try{ return localStorage.getItem('mr_name')||''; }catch(e){ return ''; }
+  }
+
+  window.__certShow=function(){
+    var _w=document.getElementById('certWrap');
+    if(_w && _w.classList.contains('on')) return;   /* 已经在显示，不重复弹 */
+    var name='';
+    try{ name=(typeof S!=='undefined'&&S&&S.name)?S.name:''; }catch(e){}
+    if(!name){ try{ name=localStorage.getItem('mr_name')||''; }catch(e){} }
+    draw(name);
+    var w=document.getElementById('certWrap'), b=document.getElementById('certBox');
+    w.classList.add('on'); b.classList.remove('unroll'); void b.offsetWidth; b.classList.add('unroll');
+    shown=true;
+  };
+
+  document.getElementById('certSave').onclick=function(){
+    var a=document.createElement('a');
+    var nm='';
+    try{ nm=(typeof S!=='undefined'&&S&&S.name)?S.name:''; }catch(e){}
+    a.download='MOSS-奖状'+(nm?('-'+nm):'')+'.png';
+    a.href=cvs.toDataURL('image/png');
+    a.click();
+  };
+  document.getElementById('certClose').onclick=function(){
+    document.getElementById('certWrap').classList.remove('on');
+  };
+
+  // 满 7 条自动弹出
+  var lastChecked=-1;
+  setInterval(function(){
+    try{
+      if(typeof S==='undefined'||!S) return;
+      var n=(S.crossed&&S.crossed.length)||0;
+      if(n>=7 && !shown){ window.__certShow(); }
+    }catch(e){}
+  },800);
+})();
+</script>
+
+<script>
+/* ===== 奖状彩带 ===== */
+(function(){
+  var cv=document.getElementById('confetti');
+  if(!cv) return;
+  var ctx=cv.getContext('2d'), DPR=Math.min(window.devicePixelRatio||1,2);
+  function size(){
+    cv.width=innerWidth*DPR; cv.height=innerHeight*DPR;
+    cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  size(); addEventListener('resize', size);
+  var parts=[], raf=null;
+  var COLORS=['#7C3AED','#A78BFA','#C4B5FD','#EC4899','#38BDF8','#FBBF24','#34D399','#F472B6'];
+  function spawn(n){
+    for(var i=0;i<n;i++){
+      parts.push({
+        x:Math.random()*innerWidth,
+        y:-30-Math.random()*innerHeight*0.45,
+        w:5+Math.random()*8, h:9+Math.random()*11,
+        vx:(Math.random()-.5)*2.0, vy:1.4+Math.random()*2.8,
+        rot:Math.random()*6.283, vr:(Math.random()-.5)*.26,
+        sway:Math.random()*6.283,
+        c:COLORS[(Math.random()*COLORS.length)|0]
+      });
+    }
+  }
+  function tick(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];
+      p.sway+=0.04;
+      p.x+=p.vx+Math.sin(p.sway)*0.7;
+      p.y+=p.vy; p.vy+=0.016; p.rot+=p.vr;
+      if(p.vy>5.2) p.vy=5.2;
+      if(p.y>innerHeight+50){ parts.splice(i,1); continue; }
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    }
+    if(parts.length){ raf=requestAnimationFrame(tick); }
+    else { ctx.clearRect(0,0,innerWidth,innerHeight); raf=null; }
+  }
+  window.__confetti=function(){
+    spawn(150);
+    setTimeout(function(){ spawn(90); }, 650);
+    setTimeout(function(){ spawn(60); }, 1300);
+    if(!raf) tick();
+  };
+  var _cs=window.__certShow;
+  if(typeof _cs==='function'){
+    window.__certShow=function(){
+      var w=document.getElementById('certWrap');
+      var already = w && w.classList.contains('on');
+      var r=_cs.apply(this,arguments);
+      if(!already){ try{ window.__confetti(); }catch(e){} }
+      return r;
+    };
+  }
+})();
+</script>
+
+<script>
+/* ===== 作弊模式：地址后面加 ?cheat=1 才生效，正常打开不受影响 ===== */
+(function(){
+  if(location.search.indexOf('cheat=1')<0) return;
+  function fill(){
+    try{
+      if(typeof S==='undefined'||!S) return;
+      S.crossed=[0,1,2,3,4,5,6]; S.canTear=[]; S.score=100;
+    }catch(e){}
+  }
+  function boot(){
+    fill();
+    try{ localStorage.setItem=function(){}; }catch(e){}
+    var _go = window.go;
+    if(typeof _go==='function'){
+      window.go = function(id){
+        fill();
+        var r = _go.apply(this, arguments);
+        if(id==='viewResult'){
+          setTimeout(function(){
+            try{ renderResult(); }catch(e){}
+            setTimeout(function(){ try{ fill(); if(window.__certShow) window.__certShow(); }catch(e){} }, 420);
+          }, 60);
+        }
+        return r;
+      };
+    }
+    document.addEventListener('click', function(){ setTimeout(fill, 30); }, true);
+  }
+  if(document.readyState==='complete') boot(); else window.addEventListener('load', boot);
+})();
+</script>
+
+<script>
+/* ===== 章节 BGM =====
+   第一章/第三章：音乐 A（轻柔 Lo-fi Jazz, 音量 0.26 / 0.20）
+   第二章/第四章：音乐 B（Jazz Funk / Chill Hip-Hop, 0.32，换装时提到 0.46）
+   淡入淡出，切章交叉淡化，回首页淡出停止。 */
+(function(){
+  var A=new Audio('assets/bgm_a.mp3'), B=new Audio('assets/bgm_b.mp3');
+  [A,B].forEach(function(a){ a.loop=true; a.preload='auto'; a.volume=0; });
+  var cur=null, timers={};
+
+  function fadeTo(a, to, ms){
+    if(!a) return;
+    clearInterval(timers[a===A?'A':'B']);
+    var from=a.volume, t0=Date.now();
+    if(to>0 && a.paused){ try{ a.play().catch(function(){}); }catch(e){} }
+    timers[a===A?'A':'B']=setInterval(function(){
+      var k=Math.min(1,(Date.now()-t0)/ms);
+      a.volume=Math.max(0,Math.min(1, from+(to-from)*k));
+      if(k>=1){
+        clearInterval(timers[a===A?'A':'B']);
+        if(to<=0){ try{ a.pause(); }catch(e){} }
+      }
+    },40);
+  }
+
+  window.__bgm=function(which, vol, ms){
+    var want = which===0 ? A : (which===1 ? B : null);
+    if(cur===want && want){ fadeTo(want, vol, ms||600); return; }
+    if(cur && cur!==want) fadeTo(cur, 0, ms||600);
+    cur=want;
+    if(want) fadeTo(want, vol, ms||900);
+  };
+  window.__bgmStop=function(ms){ if(cur) fadeTo(cur,0,ms||700); cur=null; };
+
+  // 进入换装/结算：第四章音乐稍微推起来
+  var _go=window.go;
+  if(typeof _go==='function'){
+    window.go=function(id){
+      var r=_go.apply(this,arguments);
+      try{
+        if(id==='viewHome') window.__bgmStop(700);
+        else if(id==='viewDress'){ if(cur===B) fadeTo(B,.46,700); }
+        else if(id==='viewResult'){ if(cur===B) fadeTo(B,.5,600); }
+        else if(id==='viewVN'){
+          var act=(S&&S.act)||0;
+          window.__bgm(act%2, act===2?.20:.26, 1200);
+        }
+      }catch(e){}
+      return r;
+    };
+  }
+  // 章节内换场景（playAct/renderVN）时同步
+  var _rv=window.renderVN;
+  if(typeof _rv==='function'){
+    window.renderVN=function(){
+      var r=_rv.apply(this,arguments);
+      try{ var act=(S&&S.act)||0; window.__bgm(act%2, act===2?.20:.26, 900); }catch(e){}
+      return r;
+    };
+  }
+})();
+</script>
+</body>
+
+
+
+
+</html>
