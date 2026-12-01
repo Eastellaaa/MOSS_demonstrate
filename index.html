@@ -631,6 +631,28 @@ footer .foot-in{padding-bottom:0!important}
 .hero-overlay{bottom:clamp(14px,3.6%,52px)!important}
 </style>
 <link rel="preload" as="image" href="assets/collage.webp" type="image/webp" fetchpriority="high">
+<style id="tune-film">
+@media(max-width:700px){}
+</style>
+<style id="tune-film-nav">
+.nav .nav-film{all:unset;cursor:pointer;font:inherit;color:inherit;padding:6px 10px;border-radius:999px;
+  border:1px solid rgba(109,13,232,.28);color:#4a2b7a;font-size:13px;transition:.25s;margin-left:4px}
+.nav .nav-film:hover{background:rgba(109,13,232,.1);border-color:#6D0DE8;color:#3d0e7a}
+.film-modal{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;
+  background:rgba(12,6,22,.82);backdrop-filter:blur(6px);padding:20px}
+.film-modal.on{display:flex}
+.fm-box{width:min(1000px,94vw);background:#140b20;border:1px solid rgba(255,255,255,.12);border-radius:18px;
+  overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.fm-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
+  font:600 12px/1 ui-monospace,monospace;letter-spacing:.16em;color:#C4A7FF}
+.fm-close{all:unset;cursor:pointer;color:#E9DFFA;font-size:16px;padding:4px 8px;border-radius:8px}
+.fm-close:hover{background:rgba(255,255,255,.1)}
+.fm-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.fm-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fm-more{display:block;text-align:center;padding:10px;font-size:12px;color:#9c86c4;text-decoration:none}
+.fm-more:hover{color:#fff}
+@media(max-width:720px){.nav .nav-film{display:none}}
+</style>
 </head>
 <body>
 
@@ -644,6 +666,7 @@ footer .foot-in{padding-bottom:0!important}
       <a href="#flow">玩法</a>
       <a href="#visual">视觉</a>
       <a href="#end">结尾</a>
+      <button class="nav-film" id="openFilm">▶ 宣传片</button>
     </nav>
     <a class="top-cta" href="https://eastellaaa.github.io/MOSS_01/">进入 MOSS</a>
   </div>
@@ -762,6 +785,30 @@ footer .foot-in{padding-bottom:0!important}
       new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ load(); } }); },{rootMargin:"400px"}).observe(el);
     } else { window.addEventListener("load", load); }
   })();
+</script>
+
+
+<div class="film-modal" id="filmModal" aria-hidden="true">
+  <div class="fm-box">
+    <div class="fm-head">
+      <span>MOSS · 概念宣传片</span>
+      <button class="fm-close" id="closeFilm" aria-label="关闭">✕</button>
+    </div>
+    <div class="fm-frame"><iframe id="filmFrame" title="MOSS 概念宣传片" scrolling="no" frameborder="0" allowfullscreen allow="autoplay; fullscreen"></iframe></div>
+    <a class="fm-more" href="https://www.bilibili.com/video/BV1wm18zQEjU/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
+  </div>
+</div>
+<script>
+(function(){
+  var modal=document.getElementById('filmModal'), frame=document.getElementById('filmFrame');
+  var SRC='https://player.bilibili.com/player.html?bvid=BV1wm18zQEjU&page=1&high_quality=1&danmaku=0&autoplay=1';
+  function open(){ if(!frame.src) frame.src=SRC; modal.classList.add('on'); modal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
+  function close(){ modal.classList.remove('on'); modal.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
+  document.getElementById('openFilm').addEventListener('click', open);
+  document.getElementById('closeFilm').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if(e.target===modal) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); });
+})();
 </script>
 
 </body>
