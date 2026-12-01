@@ -327,7 +327,7 @@ h2{color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.45)}
     <button id="soundBtn" class="off" aria-label="开关声音" title="开关声音">🔇</button>
 
     <div class="home-hero">
-      <video id="heroVid" src="assets/intro.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"
+      <video id="heroVid" src="assets/intro.mp4" autoplay muted loop playsinline webkit-playsinline preload="metadata"
              poster="assets/moss_logo.jpg" aria-label="Moss 品牌动画"
              onclick="this.paused&&this.play().catch(()=>{})"></video>
     </div>
@@ -1164,6 +1164,77 @@ load();
   }
 })();
 </script>
+
+<!-- ===== CHEAT_PLUS：地址加 ?cheat=plus 生效，正常打开不出现 ===== -->
+<style id="cp-style">
+#cpBar{position:fixed;right:14px;bottom:14px;z-index:99998;font:12px/1.5 -apple-system,"PingFang SC",sans-serif}
+#cpBody{display:none;width:210px;background:rgba(20,10,32,.94);border:1px solid rgba(255,255,255,.14);
+  border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:0 18px 44px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
+#cpBody.on{display:block}
+#cpBody h4{margin:0 0 8px;font-size:11px;letter-spacing:.18em;color:#B98CFF;font-weight:700}
+.cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cp-grid button{all:unset;cursor:pointer;text-align:center;padding:8px 4px;border-radius:9px;
+  background:rgba(255,255,255,.07);color:#EDE4FA;font-size:12px;border:1px solid rgba(255,255,255,.08)}
+.cp-grid button:hover{background:rgba(143,59,255,.35);border-color:rgba(143,59,255,.5)}
+.cp-grid button.wide{grid-column:span 2;background:rgba(143,59,255,.28)}
+#cpToggle{all:unset;cursor:pointer;float:right;width:44px;height:44px;border-radius:50%;
+  background:rgba(20,10,32,.92);border:1px solid rgba(255,255,255,.16);color:#E9DFFA;
+  display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+</style>
+<div id="cpBar">
+  <div id="cpBody">
+    <h4>CHEAT PLUS</h4>
+    <div class="cp-grid">
+      <button onclick="cpGo(0)">第 1 章</button>
+      <button onclick="cpGo(1)">第 2 章</button>
+      <button onclick="cpGo(2)">第 3 章</button>
+      <button onclick="cpGo(3)">第 4 章</button>
+      <button onclick="cpArchive()">笔记</button>
+      <button onclick="cpDress()">换装</button>
+      <button onclick="cpResult()">结算</button>
+      <button onclick="cpTearAll()">全撕</button>
+      <button class="wide" onclick="cpCert()">直接看奖状</button>
+      <button class="wide" onclick="cpReset()">重置存档</button>
+    </div>
+  </div>
+  <button id="cpToggle" title="作弊面板">⚡</button>
+</div>
+<script>
+(function(){
+  if(location.search.indexOf('cheat=plus')<0) return;
+  var body=document.getElementById('cpBody');
+  document.getElementById('cpToggle').onclick=function(){ body.classList.toggle('on'); };
+
+  window.cpGo=function(i){
+    try{
+      if(!S.name){ S.name='演示'; }
+      S.act=i; S.step=0; S.page=0; S.finished=false; save();
+      go('viewVN'); playAct();
+    }catch(e){ alert('跳转失败：'+e.message); }
+  };
+  window.cpArchive=function(){ try{ pushTags(); go('viewArchive'); }catch(e){} };
+  window.cpDress=function(){ try{ go('viewDress'); }catch(e){} };
+  window.cpTearAll=function(){
+    try{
+      S.crossed=[0,1,2,3,4,5,6]; S.canTear=[]; S.score=100; S.finished=true; save();
+      alert('七条标签全部标记为已撕');
+    }catch(e){}
+  };
+  window.cpResult=function(){
+    try{
+      S.crossed=[0,1,2,3,4,5,6]; S.score=100; S.finished=true; save();
+      go('viewResult'); renderResult();
+    }catch(e){}
+  };
+  window.cpCert=function(){
+    try{ S.crossed=[0,1,2,3,4,5,6]; S.score=100; save(); __certShow(); }catch(e){ alert('奖状需要先进入结算'); }
+  };
+  window.cpReset=function(){
+    try{ localStorage.clear(); location.reload(); }catch(e){}
+  };
+})();
+</script>
+
 </body>
 
 
