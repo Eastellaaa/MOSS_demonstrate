@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MOSS · 玩法演示</title>
+<style>
+  :root{
+    --p:#6D0DE8; --pl:#B980FF; --pd:#34006F;
+    --ink:#EFE9F7; --dim:#9C8FB5; --line:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:#0A0611;color:var(--ink);overflow:hidden;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:3vh 4vw;
+  }
+  /* 背景：紫光 + 细网格 */
+  body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none}
+  body::before{
+    background:
+      radial-gradient(60% 55% at 22% 28%,rgba(109,13,232,.42),transparent 70%),
+      radial-gradient(50% 50% at 82% 78%,rgba(143,59,255,.20),transparent 72%),
+      radial-gradient(70% 60% at 50% 120%,rgba(52,0,111,.55),transparent 70%);
+  }
+  body::after{
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(75% 75% at 50% 45%,#000,transparent);
+  }
+  .wrap{
+    position:relative;display:flex;gap:clamp(24px,4vw,64px);
+    align-items:center;justify-content:center;width:min(1180px,100%);
+    height:100%;max-height:calc(100vh - 6vh);
+  }
+
+  /* 手机框 */
+  .phone{
+    position:relative;flex:0 0 auto;height:100%;aspect-ratio:9/16;max-width:46vw;
+    border-radius:30px;overflow:hidden;border:1px solid var(--line);
+    background:#120B1E;
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 0 8px rgba(255,255,255,.03),
+               inset 0 0 40px rgba(109,13,232,.18);
+  }
+  .phone video{
+    width:100%;height:100%;object-fit:cover;object-position:center top;
+    display:block;background:#120B1E;
+  }
+  .phone .tag{
+    position:absolute;left:14px;top:14px;z-index:3;display:flex;gap:6px;align-items:center;
+    padding:6px 10px;border-radius:99px;background:rgba(10,6,17,.62);
+    border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);
+    font-size:10px;letter-spacing:.14em;color:#D9CEEB;
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:#FF4D6D;box-shadow:0 0 10px #FF4D6D}
+
+  /* 右侧文案 */
+  .copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .kicker{
+    font-size:11px;letter-spacing:.34em;color:var(--pl);margin:0 0 18px;
+    text-transform:uppercase;
+  }
+  h1{
+    margin:0;font-family:"Songti SC",Georgia,"Times New Roman",serif;
+    font-size:clamp(44px,6.2vw,84px);letter-spacing:.1em;line-height:.95;font-weight:700;
+    color:#fff;text-shadow:0 0 40px rgba(143,59,255,.55);
+  }
+  h1 small{
+    display:block;margin-top:12px;font-family:inherit;font-size:clamp(11px,1vw,13px);
+    letter-spacing:.3em;color:var(--dim);font-weight:400;text-shadow:none;
+  }
+  .lead{
+    margin:22px 0 0;font-size:clamp(14px,1.25vw,17px);line-height:1.9;color:#CFC3E0;
+    letter-spacing:.02em;
+  }
+  .lead b{color:#fff;font-weight:600}
+  .steps{list-style:none;margin:clamp(18px,2.4vh,30px) 0 0;padding:0;display:grid;gap:2px}
+  .steps li{
+    display:flex;gap:14px;align-items:baseline;padding:11px 0;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .steps li:last-child{border-bottom:1px solid rgba(255,255,255,.08)}
+  .steps .n{font-size:10px;letter-spacing:.16em;color:var(--pl);min-width:22px}
+  .steps .t{font-size:clamp(13px,1.15vw,15px);color:#EFE9F7}
+  .steps .t i{font-style:normal;color:var(--dim);margin-left:8px;font-size:.92em}
+
+  .chars{display:flex;gap:8px;margin-top:clamp(16px,2vh,26px)}
+  .chars img{
+    width:clamp(34px,3vw,44px);height:clamp(34px,3vw,44px);border-radius:10px;object-fit:cover;
+    object-position:center top;
+    border:1px solid rgba(255,255,255,.16);filter:grayscale(.35) brightness(1.05);
+    transition:filter .3s,transform .3s;
+  }
+  .chars img:hover{filter:none;transform:translateY(-2px)}
+
+  .row{display:flex;align-items:center;gap:14px;margin-top:clamp(18px,2.6vh,30px);flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+    padding:14px 26px;border-radius:99px;font-size:14px;letter-spacing:.06em;
+    color:#fff;background:linear-gradient(135deg,var(--p),#8F3BFF);
+    border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 16px 40px -16px rgba(109,13,232,.95);transition:transform .2s,box-shadow .2s;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 22px 46px -16px rgba(143,59,255,.95)}
+  .btn.ghost{
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);
+    box-shadow:none;color:#E8DEF7;
+  }
+  .hint{margin:14px 0 0;font-size:11px;line-height:1.8;color:#7E7196;letter-spacing:.02em}
+
+  @media (max-width:900px){
+    body{padding:14px 16px 16px;overflow:hidden}
+    .wrap{
+      flex-direction:column;gap:12px;height:100%;max-height:calc(100vh - 28px);
+      justify-content:space-between;
+    }
+    .phone{height:40vh;min-height:230px;width:auto;aspect-ratio:9/16;max-width:none}
+    .copy{width:100%;text-align:left;display:flex;flex-direction:column;justify-content:flex-start}
+    .kicker{margin:0 0 8px;font-size:10px;letter-spacing:.28em}
+    h1{font-size:34px}
+    h1 small{font-size:9px;margin-top:6px;letter-spacing:.24em}
+    .lead{font-size:12.5px;line-height:1.7;margin-top:10px}
+    .steps{margin-top:10px}
+    .steps li{padding:7px 0}
+    .steps .t{font-size:12px}
+    .steps .t i{display:block;margin:2px 0 0;font-size:11px;opacity:.75}
+    .chars{margin-top:10px;gap:6px}
+    .chars img{width:28px;height:28px;border-radius:8px}
+    .row{margin-top:12px;gap:10px}
+    .btn{padding:11px 20px;font-size:13px}
+    .hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="phone">
+    <div class="tag"><span class="dot"></span>GAMEPLAY · 23s</div>
+    <!-- HEVC 用 Safari / Edge(带 HEVC 扩展) 才能解码，其它浏览器会停在封面上 -->
+    <video id="pv" poster="cover.png" autoplay muted loop playsinline preload="auto">
+      <source src="gameplay.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="copy">
+    <p class="kicker">MOSS · 玩法演示</p>
+    <h1>MOSS<small>GROW YOUR WAY</small></h1>
+
+    <p class="lead">
+      一个关于<b>标签</b>的小游戏。<br>
+      别人替你写好了七句话，你只用做一件事：<b>撕掉</b>。
+    </p>
+
+    <ol class="steps">
+      <li><span class="n">01</span><span class="t">认识他<i>四幕剧情，只给对话，不给标签</i></span></li>
+      <li><span class="n">02</span><span class="t">给他换一身<i>上衣 14 / 下装 12 / 鞋 8 / 帽 7 / 场景 5</i></span></li>
+      <li><span class="n">03</span><span class="t">撕掉不成立的标签<i>按住，往任意方向拖出去</i></span></li>
+    </ol>
+
+    <div class="chars">
+      <img src="c1.png" alt="角色">
+      <img src="c2.png" alt="角色">
+      <img src="c3.png" alt="角色">
+      <img src="c4.png" alt="角色">
+      <img src="c5.png" alt="角色">
+      <img src="c6.png" alt="角色">
+    </div>
+
+    <div class="row">
+      <a class="btn" href="./" target="_blank" rel="noopener">进入试玩 →</a>
+      <a class="btn ghost" href="gameplay.mp4" download>下载视频</a>
+    </div>
+
+    <p class="hint">
+      演示视频为 HEVC 编码：用 <b>Safari</b> 或 <b>Edge（带 HEVC 扩展）</b> 能直接播放；<br>
+      Chrome 可能只显示封面，点「下载视频」即可看原片。
+    </p>
+  </div>
+
+</div>
+
+<script>
+/* 自动播放被拦 → 首次点击/触摸再播一次；无法解码则保持封面 */
+(function(){
+  var v=document.getElementById('pv'); if(!v) return;
+  function kick(){ try{ if(v.paused){ v.muted=true; v.play().catch(function(){});} }catch(e){} }
+  document.addEventListener('touchstart',kick,{passive:true});
+  document.addEventListener('click',kick);
+  window.addEventListener('load',kick);
+})();
+</script>
+</body>
+</html>
